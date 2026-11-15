@@ -1,0 +1,60 @@
+name: Shared Build
+
+on:
+  workflow_call:
+    inputs:
+      status:
+        required: false
+        type: string
+        default: "release"
+      branch:
+        required: true
+        type: string
+      platforms:
+        required: false
+        type: string
+        default: "modrinth,hangar"
+
+    secrets:
+      webhook:
+        required: true
+      modrinth_token:
+        required: true
+      hangar_token:
+        required: true
+
+env:
+  previous_commit: ${{ github.event.before }}
+  version_status: ${{ inputs.status }}
+  commit_msg: ${{ github.event.head_commit.message }}
+  commit_id: ${{ github.sha }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.branch }}
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: corretto
+          java-version: 25
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Publish to Modrinth
+        if: contains(inputs.platforms, 'modrinth')
+        run: gradle modrinth --stacktrace
+        env:
+          MODRINTH_TOKEN: ${{ secrets.modrinth_token }}
+
+      - name: Publish to Hangar
+        if: contains(inputs.platforms, 'hangar')
+        run: gradle publishAllPublicationsToHangar --stacktrace
+        env:
+          HANGAR_KEY: ${{ secrets.hangar_token }}

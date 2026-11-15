@@ -7,16 +7,10 @@ on:
         required: false
         type: string
         default: "release"
-      branch:
-        required: true
-        type: string
 
     secrets:
       webhook:
         required: true
-
-permissions:
-  contents: write
 
 jobs:
   build:
@@ -35,8 +29,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Notify Discord
-        if: success()
         run: gradle release-build --stacktrace
         env:
           BUILD_WEBHOOK: ${{ secrets.webhook }}
           version_status: ${{ inputs.status }}
+          previous_commit: ${{ github.event.before }}
+          commit_msg: ${{ github.event.head_commit.message }}
+          commit_id: ${{ github.sha }}

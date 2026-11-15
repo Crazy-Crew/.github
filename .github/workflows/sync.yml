@@ -8,8 +8,10 @@ on:
       hangar_token:
         required: true
 
-permissions:
-  contents: write
+env:
+  previous_commit: ${{ github.event.before }}
+  commit_msg: ${{ github.event.head_commit.message }}
+  commit_id: ${{ github.sha }}
 
 jobs:
   build:
