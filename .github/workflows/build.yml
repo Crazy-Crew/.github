@@ -8,8 +8,9 @@ on:
         type: string
         default: "release"
       branch:
-        required: true
+        required: false
         type: string
+        default: "main"
       platforms:
         required: false
         type: string
