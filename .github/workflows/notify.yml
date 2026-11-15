@@ -12,6 +12,12 @@ on:
       webhook:
         required: true
 
+env:
+  previous_commit: ${{ github.event.before }}
+  version_status: ${{ inputs.status }}
+  commit_msg: ${{ github.event.head_commit.message }}
+  commit_id: ${{ github.sha }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -29,10 +35,13 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Notify Discord
+        if: success()
         run: gradle release-build --stacktrace
         env:
           BUILD_WEBHOOK: ${{ secrets.webhook }}
-          version_status: ${{ inputs.status }}
-          previous_commit: ${{ github.event.before }}
-          commit_msg: ${{ github.event.head_commit.message }}
-          commit_id: ${{ github.sha }}
+
+      - name: Build Failure
+        if: failure()
+        run: gradle failed-build --stacktrace
+        env:
+          BUILD_WEBHOOK: ${{ secrets.webhook }}
