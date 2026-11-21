@@ -5,16 +5,27 @@ on:
     secrets:
       modrinth_token:
         required: true
+      hangar_token:
+        required: true
+
+env:
+  previous_commit: ${{ github.event.before }}
+  commit_msg: ${{ github.event.head_commit.message }}
+  commit_id: ${{ github.sha }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-java@v5
+      - uses: actions/checkout@v7
         with:
-          distribution: temurin
+          fetch-depth: 2
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: corretto
           java-version: 25
 
       - name: Setup Gradle
@@ -24,3 +35,8 @@ jobs:
         run: gradle modrinthSyncBody --stacktrace
         env:
           MODRINTH_TOKEN: ${{ secrets.modrinth_token }}
+
+      - name: Update Hangar Description
+        run: gradle syncPluginPublicationMainResourcePagePageToHangar --stacktrace
+        env:
+          HANGAR_KEY: ${{ secrets.hangar_token }}
